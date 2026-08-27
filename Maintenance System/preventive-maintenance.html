@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PREVENTIVE MAINTENANCE SYSTEM - PT. SOLUNOVA ALAMI INDONESIA</title>
+    <!-- CSS Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Library TTD Digital -->
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+</head>
+<body class="bg-slate-100 min-h-screen p-2 md:p-6 font-sans">
+
+    <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-md p-6 md:p-10 border border-slate-300">
+        
+        <!-- Header Kop Surat -->
+        <div class="mb-6 flex items-center gap-3 border-b border-slate-200 pb-4">
+            <img src="logo.jpeg.jpeg" alt="Logo Solunova" class="w-12 h-12 object-contain flex-shrink-0" onerror="this.src='logo.jpg'">
+            <div>
+                <h2 class="text-xl md:text-2xl font-black text-emerald-800 tracking-wider leading-none">SOLUNOVA</h2>
+                <p class="text-xs font-bold text-slate-800 mt-1">PT. SOLUNOVA ALAMI INDONESIA</p>
+                <p class="text-[11px] text-slate-600">Jl. Indraprasta No.9, Kawasan Industri Kendal-Jawa Tengah</p>
+            </div>
+        </div>
+
+        <h1 class="text-center text-base md:text-lg font-bold text-slate-900 uppercase tracking-wide mb-6">
+            FORM PREVENTIVE MAINTENANCE
+        </h1>
+
+        <!-- STEP 1: PILIH MESIN -->
+        <div class="mb-6 bg-emerald-50 p-4 rounded-lg border border-emerald-200">
+            <label class="block text-xs font-bold text-emerald-900 uppercase mb-2">Pilih Mesin Yang Akan Di-Maintenance :</label>
+            <select id="pilihMesin" onchange="loadFormMesin(this.value)" class="w-full bg-white border border-emerald-400 rounded-lg p-2.5 text-xs md:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="">-- Klik Untuk Pilih Mesin --</option>
+                <option value="1">1. Mixer Tank Fraksinasi</option>
+                <option value="2">2. Demin Water</option>
+                <option value="3">3. Mixer IKA 1</option>
+                <option value="4">4. Mixer IKA 2</option>
+                <option value="5">5. Mixer IKA 3</option>
+                <option value="6">6. Filling Machine Fraksinasi</option>
+                <option value="7">7. LRVP (Liquid Ring Vacuum Pump / Ital LRVP)</option>
+                <option value="8">8. Ital Vacuum Fraksinasi</option>
+                <option value="9">9. Compressor Atlas Copco (Nyusul)</option>
+                <option value="10">10. Compressor Sullair (Nyusul)</option>
+                <option value="11">11. Cooling Tower</option>
+                <option value="12">12. Electric Water Heater 1</option>
+                <option value="13">13. Electric Water Heater 2</option>
+                <option value="14">14. Electric Oil Heater</option>
+                <option value="15">15. Booster Pump Air Bersih</option>
+                <option value="16">16. Mesin AHU Produksi</option>
+                <option value="17">17. Mesin AHU QC</option>
+                <option value="18">18. Mesin AHU Warehouse</option>
+            </select>
+        </div>
+
+        <!-- FORM ISIAN MESIN -->
+        <form id="formPM" onsubmit="submitFormPM(event)" class="hidden">
+            
+            <!-- Metadata Informasi Jadwal & Teknisi -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200 mb-6 text-xs md:text-sm font-semibold text-slate-800">
+                <div class="space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-28">Nama Mesin</span>
+                        <span>:</span>
+                        <input type="text" id="namaMesin" readonly class="border-b border-slate-400 focus:outline-none px-1 text-xs font-bold text-emerald-800 flex-1 bg-transparent">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-28">Teknisi</span>
+                        <span>:</span>
+                        <input type="text" id="namaTeknisi" required class="border-b border-slate-400 focus:outline-none px-1 text-xs font-normal flex-1">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-28">Week / Periode</span>
+                        <span>:</span>
+                        <input type="text" id="weekPeriode" placeholder="Contoh: April 2026" required class="border-b border-slate-400 focus:outline-none px-1 text-xs font-normal flex-1">
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-28">Type of Service</span>
+                        <span>:</span>
+                        <select id="typeService" class="border-b border-slate-400 focus:outline-none text-xs font-bold bg-transparent flex-1 text-amber-700">
+                            <option value="A">Service A</option>
+                            <option value="B" selected>Service B</option>
+                            <option value="C">Service C</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-28">Next Service</span>
+                        <span>:</span>
+                        <input type="text" id="nextService" placeholder="Contoh: Oktober 2026" required class="border-b border-slate-400 focus:outline-none px-1 text-xs font-normal flex-1">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-28">Tgl Pelaksanaan</span>
+                        <span>:</span>
+                        <input type="date" id="tglPelaksanaan" required class="border-b border-slate-400 focus:outline-none text-xs font-normal flex-1">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel Scope of Works -->
+            <div class="mb-6 overflow-x-auto">
+                <table class="w-full border-collapse border border-slate-800 text-xs">
+                    <thead>
+                        <tr class="bg-slate-200 font-bold text-center">
+                            <th class="border border-slate-800 p-2 w-10">No</th>
+                            <th class="border border-slate-800 p-2 w-28">Period</th>
+                            <th class="border border-slate-800 p-2">Scope of Works</th>
+                            <th class="border border-slate-800 p-2 w-48">Result / Nilai Pengukuran</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelBodyPM">
+                        <!-- Diisi otomatis berdasarkan pilihan mesin -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Upload Foto Dokumentasi -->
+            <div class="mb-6 bg-slate-50 p-4 rounded-lg border border-slate-200">
+                <label class="block text-xs font-bold text-slate-800 mb-2">Upload Foto Bukti Preventive Maintenance :</label>
+                <input type="file" id="fotoPM" accept="image/*" multiple onchange="previewImages(event)" class="w-full text-xs text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-100 file:text-emerald-800 hover:file:bg-emerald-200">
+                <div id="containerPreviewFoto" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3"></div>
+            </div>
+
+            <!-- Note Kendala -->
+            <div class="mb-6">
+                <label class="block text-xs font-bold text-slate-800 mb-1">Note / Keterangan Kendala :</label>
+                <textarea id="notePM" rows="3" placeholder="Tuliskan jika ada kendala atau perbaikan tambahan (Contoh: Tanpa kendala)..." class="w-full border border-slate-300 rounded p-2 text-xs focus:outline-none"></textarea>
+            </div>
+
+            <!-- Tanda Tangan Digital -->
+            <div class="grid grid-cols-2 gap-4 text-center text-xs font-semibold text-slate-800 mb-8">
+                <div>
+                    <p class="mb-2">Supervisor Signature</p>
+                    <div class="border border-dashed border-slate-300 p-2 rounded bg-slate-50">
+                        <canvas id="canvasSpv" class="w-full h-24 bg-white rounded border cursor-crosshair"></canvas>
+                        <button type="button" onclick="clearTtdSpv()" class="text-[10px] text-red-600 underline mt-1 block mx-auto font-bold">Bersihkan TTD</button>
+                    </div>
+                </div>
+                <div>
+                    <p class="mb-2">Technician's Signature</p>
+                    <div class="border border-dashed border-slate-300 p-2 rounded bg-slate-50">
+                        <canvas id="canvasTeknisi" class="w-full h-24 bg-white rounded border cursor-crosshair"></canvas>
+                        <button type="button" onclick="clearTtdTeknisi()" class="text-[10px] text-red-600 underline mt-1 block mx-auto font-bold">Bersihkan TTD</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Simpan & Kembali -->
+            <div class="space-y-2 border-t pt-4">
+                <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-lg transition shadow-md">
+                    Simpan Laporan PM Mesin
+                </button>
+                <a href="portal-utama.html" class="block text-center w-full bg-slate-200 text-slate-700 font-bold py-2 rounded-lg text-sm">
+                    ← Kembali ke Portal Utama
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- LOGIKA JAVASCRIPT -->
+    <script>
+        // 1. DATA SCOPE PER MESIN
+        function getMixerScope() {
+            return [
+                { period: "6 Bulan", scope: "Mekanik : Cek Vibrasi Shaft agitator", placeholder: "✓ / Baik" },
+                { period: "6 Bulan", scope: "Mekanik : Cek kondisi Shaft seal pneumatic", placeholder: "✓ / Baik" },
+                { period: "6 Bulan", scope: "Mekanik : Cek kondisi Hidrolic system", placeholder: "✓ / Baik" },
+                { period: "6 Bulan", scope: "Mekanik : Cek kondisi roda bearing pegangan motor", placeholder: "✓ / Baik" },
+                { period: "6 Bulan", scope: "Mekanik : Cek kekencangan semua baut", placeholder: "✓ / Baik" },
+                { period: "6 Bulan", scope: "Elektrik : Cleaning panel listrik", placeholder: "✓ / Baik" },
+                { period: "6 Bulan", scope: "Elektrik : Cek nilai resistensi lilitan motor agitator", placeholder: "U:23.2 V:23.2 W:23" },
+                { period: "6 Bulan", scope: "Elektrik : Cek nilai tegangan input power utama", placeholder: "380 / 400V" },
+                { period: "6 Bulan", scope: "Elektrik : Cek nilai ampere pada saat operasional", placeholder: "A = 0.31 / 0.78 A" },
+                { period: "6 Bulan", scope: "Elektrik : Cek kekencangan baut-baut terminal listrik", placeholder: "✓ / Baik" },
+                { period: "12 Bulan", scope: "Ganti Shaft Seal", placeholder: "✓ / Ganti" },
+                { period: "12 Bulan", scope: "Ganti bearing electromotor", placeholder: "✓ / Ganti" },
+                { period: "12 Bulan", scope: "Ganti bushing teflon", placeholder: "✓ / Ganti" }
+            ];
+        }
+
+        function getWaterHeaterScope() {
+            return [
+                { period: "6 bulan", scope: "Mekanik : Cek Kekencangan Semua Baut", placeholder: "✓ / Baik" },
+                { period: "6 bulan", scope: "Mekanik : Cek kondisi kebocoran jalur", placeholder: "✓ / Baik" },
+                { period: "6 bulan", scope: "Elektrik : Cleaning Panel Listrik", placeholder: "✓ / Baik" },
+                { period: "6 bulan", scope: "Elektrik : Cek nilai tegangan input power utama", placeholder: "220V / R900 S900 T900" },
+                { period: "6 bulan", scope: "Elektrik : Cek nilai ampere motor sirkulasi", placeholder: "A = 0.75 / 12.9 A" },
+                { period: "6 bulan", scope: "Elektrik : Cek kekencangan baut-baut terminal", placeholder: "✓ / Baik" }
+            ];
+        }
+
+        function getVacumScope() {
+            return [
+                { period: "12 Bulan", scope: "Mekanik : Cek Kekencangan Semua Baut", placeholder: "✓ / Baik" },
+                { period: "12 Bulan", scope: "Elektrik : Cleaning Panel Listrik", placeholder: "✓ / Baik" },
+                { period: "12 Bulan", scope: "Elektrik : Cek nilai tegangan input power utama", placeholder: "R 400 S 400 T 400" },
+                { period: "12 Bulan", scope: "Elektrik : Cek kekencangan baut - baut terminal listrik", placeholder: "✓ / Baik" },
+                { period: "12 Bulan", scope: "Elektrik : Cek Nilai Resistensi Lilitan Motor", placeholder: "U:2.2 V:2.3 W:2.4" }
+            ];
+        }
+
+        function getAHUScope() {
+            return [
+                { period: "4 bulan", scope: "Periksa kondisi alat secara umum", placeholder: "✓ / Baik" },
+                { period: "4 bulan", scope: "Ukur getaran electromotor", placeholder: "✓ / Normal" },
+                { period: "4 bulan", scope: "Periksa fungsi blower", placeholder: "✓ / Normal" },
+                { period: "4 bulan", scope: "Periksa kekencangan sabuk", placeholder: "✓ / Kencang" },
+                { period: "4 bulan", scope: "Bersihkan panel dan kencangkan terminal listrik", placeholder: "✓ / Bersih" },
+                { period: "4 bulan", scope: "Bersihkan kisi-kisi condenser dan evaporator", placeholder: "✓ / Bersih" },
+                { period: "12 bulan", scope: "Ganti filter**", placeholder: "✓ / Ganti" },
+                { period: "12 bulan", scope: "Periksa/Ganti V-belt jika diperlukan***", placeholder: "✓ / Ganti" },
+                { period: "12 bulan", scope: "Periksa/Ganti bearing electromotor jika sudah 5000jam", placeholder: "✓ / Baik" }
+            ];
+        }
+
+        function getDeminScope() {
+            return [
+                { period: "4380 Hours/6 bulan", scope: "Pergantian Pre-treatment Pack LC241", placeholder: "✓ / Baik" },
+                { period: "4380 Hours/6 bulan", scope: "Pergantian Composite Vent Filter LC216", placeholder: "✓ / Baik" },
+                { period: "4380 Hours/6 bulan", scope: "Pengecekan Tegangan Input", placeholder: "Contoh: 220V" },
+                { period: "4380 Hours/6 bulan", scope: "Cleaning Unit", placeholder: "✓ / Baik" },
+                { period: "8760 Hours/12 bulan", scope: "Pergantian Purification Pack", placeholder: "✓ / Ganti" }
+            ];
+        }
+
+        function getFillingScope() {
+            return [
+                { period: "6 Bulan", scope: "Mekanik : Cek Vibrasi Shaft agitator", placeholder: "✓ / Baik" },
+                { period: "6 Bulan", scope: "Mekanik : Cek kondisi Shaft seal pneumatic", placeholder: "✓ / Baik" },
+                { period: "6 Bulan", scope: "Mekanik : Cek kondisi Hidrolic system", placeholder: "✓ / Baik" },
+                { period: "6 Bulan", scope: "Mekanik : Cek kondisi roda bearing pegangan motor", placeholder: "✓ / Baik" },
+                { period: "6 Bulan", scope: "Mekanik : Cek kekencangan semua baut", placeholder: "✓ / Baik" },
+                { period: "6 Bulan", scope: "Elektrik : Cleaning panel listrik", placeholder: "✓ / Baik" },
+                { period: "6 Bulan", scope: "Elektrik : Cek nilai resistensi lilitan motor agitator", placeholder: "✓ / Baik" },
+                { period: "6 Bulan", scope: "Elektrik : Cek nilai tegangan input power utama", placeholder: "R: 380V S: 380V T: 380V" },
+                { period: "6 Bulan", scope: "Elektrik : Cek nilai ampere pada saat operasional", placeholder: "1: 2.1A 2: 2.3A 3: 0.75A" },
+                { period: "6 Bulan", scope: "Elektrik : Cek kekencangan baut-baut terminal listrik", placeholder: "✓ / Baik" },
+                { period: "12 Bulan", scope: "Ganti Shaft Seal", placeholder: "✓ / Ganti" },
+                { period: "12 Bulan", scope: "Ganti bearing electromotor", placeholder: "✓ / Ganti" },
+                { period: "12 Bulan", scope: "Ganti bushing teflon", placeholder: "✓ / Ganti" }
+            ];
+        }
+
+        function getCoolingTowerScope() {
+            return [
+                { period: "6 Bulan", scope: "Mekanik : Cek Vibrasi shaft Baling - baling CT", placeholder: "✓ / Baik" },
+                { period: "6 Bulan", scope: "Mekanik : Cek kondisi shaft seal pneumatic Blowdown CT", placeholder: "✓ / Baik" },
+                { period: "6 Bulan", scope: "Mekanik : Cek kondisi V-belt baling-baling CT", placeholder: "✓ / Baik" },
+                { period: "6 Bulan", scope: "Mekanik : Cek kondisi roda bearing pegangan motor", placeholder: "✓ / Baik" },
+                { period: "6 Bulan", scope: "Mekanik : Cek kekencangan semua baut", placeholder: "✓ / Baik" },
+                { period: "6 Bulan", scope: "Elektrik : Cleaning panel listrik", placeholder: "✓ / Baik" },
+                { period: "6 Bulan", scope: "Elektrik : Cek nilai resistensi lilitan motor baling-baling CT", placeholder: "✓ / Baik" },
+                { period: "6 Bulan", scope: "Elektrik : Cek nilai tegangan input power utama", placeholder: "R 400 S 400 T 400" },
+                { period: "6 Bulan", scope: "Elektrik : Cek nilai ampere pada saat operasional", placeholder: "A = 8.30" },
+                { period: "6 Bulan", scope: "Elektrik : Cek kekencangan baut-baut terminal listrik", placeholder: "✓ / Baik" },
+                { period: "12 Bulan", scope: "Ganti V- Belt CT", placeholder: "✓ / Ganti" },
+                { period: "12 Bulan", scope: "Ganti bearing electromotor", placeholder: "✓ / Ganti" },
+                { period: "12 Bulan", scope: "Ganti bushing teflon", placeholder: "✓ / Ganti" }
+            ];
+        }
+
+        function getOilHeaterScope() {
+            return [
+                { period: "6 bulan", scope: "Mekanik : Cek Kekencangan Semua Baut", placeholder: "✓ / Baik" },
+                { period: "6 bulan", scope: "Mekanik : Cek kondisi kebocoran jalur", placeholder: "Tidak ada bocor jalur" },
+                { period: "6 bulan", scope: "Elektrik : Cleaning Panel Listrik", placeholder: "✓ / Baik" },
+                { period: "6 bulan", scope: "Elektrik : Cek nilai tegangan input power utama", placeholder: "R=400V S=400V T=400V" },
+                { period: "6 bulan", scope: "Elektrik : Cek nilai ampere motor sirkulasi", placeholder: "A = 6.99" },
+                { period: "6 bulan", scope: "Elektrik : Cek kekencangan baut-baut terminal", placeholder: "✓ / Baik" },
+                { period: "6 bulan", scope: "Cek level oil", placeholder: "Baik" }
+            ];
+        }
+
+        function getBoosterPumpScope() {
+            return [
+                { period: "12 bulan", scope: "Mekanik : Cek kekencangan semua baut", placeholder: "✓ / Baik" },
+                { period: "12 bulan", scope: "Elektrik : Cleaning panel listrik", placeholder: "✓ / Baik" },
+                { period: "12 bulan", scope: "Elektrik : Cek nilai tegangan input power utama", placeholder: "380 / 400 V" },
+                { period: "12 bulan", scope: "Elektrik : Cek nilai ampere pada saat operasional", placeholder: "A = 4.30" },
+                { period: "12 bulan", scope: "Elektrik : Cek kekencangan baut-baut terminal listrik", placeholder: "✓ / Baik" },
+                { period: "12 bulan", scope: "Elektrik : Cek Nilai Resistensi Lilitan Motor", placeholder: "U: 25.0 V: 24.9 W: 24.9" }
+            ];
+        }
+
+        // 2. DATABASE MESIN (Mendapat suplai dari fungsi di atas)
+        const databasePM = {
+            "1": { nama: "Mixer Tank Fraksinasi", data: getMixerScope() },
+            "2": { nama: "Demin Water", data: getDeminScope() },
+            "3": { nama: "Mixer IKA 1", data: getMixerScope() },
+            "4": { nama: "Mixer IKA 2", data: getMixerScope() },
+            "5": { nama: "Mixer IKA 3", data: getMixerScope() },
+            "6": { nama: "Filling Machine Fraksinasi", data: getFillingScope() },
+            "7": { nama: "LRVP (Liquid Ring Vacuum Pump)", data: getVacumScope() },
+            "8": { nama: "Ital Vacuum Fraksinasi", data: getVacumScope() },
+            "11": { nama: "Cooling Tower", data: getCoolingTowerScope() },
+            "12": { nama: "Electric Water Heater 1", data: getWaterHeaterScope() },
+            "13": { nama: "Electric Water Heater 2", data: getWaterHeaterScope() },
+            "14": { nama: "Electric Oil Heater", data: getOilHeaterScope() },
+            "15": { nama: "Booster Pump Air Bersih", data: getBoosterPumpScope() },
+            "16": { nama: "Mesin AHU Produksi", data: getAHUScope() },
+            "17": { nama: "Mesin AHU QC", data: getAHUScope() },
+            "18": { nama: "Mesin AHU Warehouse", data: getAHUScope() }
+        };
+
+        // 3. FUNGSI LOAD FORM MESIN (Dipanggil oleh select option)
+        function loadFormMesin(val) {
+            const form = document.getElementById("formPM");
+            if (!val) {
+                form.classList.add("hidden");
+                return;
+            }
+
+            if (val === "9" || val === "10") {
+                alert("Form Preventive Maintenance Compressor (Atlas Copco / Sullair) belum tersedia (Nyusul). Silakan pilih mesin lain!");
+                form.classList.add("hidden");
+                document.getElementById("pilihMesin").value = "";
+                return;
+            }
+
+            const itemMesin = databasePM[val];
+            if (!itemMesin) return;
+
+            document.getElementById("namaMesin").value = itemMesin.nama;
+            
+            const tbody = document.getElementById("tabelBodyPM");
+            tbody.innerHTML = "";
+
+            itemMesin.data.forEach((row, index) => {
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-slate-50";
+                tr.innerHTML = `
+                    <td class="border border-slate-800 p-2 text-center font-bold">${index + 1}</td>
+                    <td class="border border-slate-800 p-2 text-center font-semibold text-slate-700">${row.period}</td>
+                    <td class="border border-slate-800 p-2 font-medium text-slate-900">${row.scope}</td>
+                    <td class="border border-slate-800 p-1">
+                        <input type="text" required placeholder="${row.placeholder}" class="w-full text-xs p-1 focus:outline-none bg-transparent border-b border-transparent focus:border-emerald-500 font-semibold text-emerald-900">
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            form.classList.remove("hidden");
+            setTimeout(resizeCanvases, 100);
+        }
+
+        // 4. INISIALISASI VARIABEL & SIGNATURE PAD
+        let arrayFotoPM = [];
+        let padSpv = null;
+        let padTeknisi = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("namaTeknisi").value = localStorage.getItem("user_nama") || "";
+            document.getElementById("tglPelaksanaan").value = new Date().toISOString().slice(0, 10);
+
+            const c1 = document.getElementById('canvasSpv');
+            const c2 = document.getElementById('canvasTeknisi');
+            
+            if (typeof SignaturePad !== 'undefined') {
+                padSpv = new SignaturePad(c1);
+                padTeknisi = new SignaturePad(c2);
+            }
+        });
+
+        function resizeCanvases() {
+            const c1 = document.getElementById('canvasSpv');
+            const c2 = document.getElementById('canvasTeknisi');
+            [c1, c2].forEach(c => {
+                if (c && c.offsetWidth > 0) {
+                    const ratio = Math.max(window.devicePixelRatio || 1, 1);
+                    c.width = c.offsetWidth * ratio;
+                    c.height = c.offsetHeight * ratio;
+                    c.getContext("2d").scale(ratio, ratio);
+                }
+            });
+            if (padSpv) padSpv.clear();
+            if (padTeknisi) padTeknisi.clear();
+        }
+
+        function clearTtdSpv() {
+            if (padSpv) padSpv.clear();
+        }
+
+        function clearTtdTeknisi() {
+            if (padTeknisi) padTeknisi.clear();
+        }
+
+        function previewImages(event) {
+            const files = event.target.files;
+            const container = document.getElementById("containerPreviewFoto");
+            container.innerHTML = "";
+            arrayFotoPM = [];
+
+            Array.from(files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    arrayFotoPM.push(e.target.result);
+                    const img = document.createElement("img");
+                    img.src = e.target.result;
+                    img.className = "w-full h-24 object-cover rounded border border-slate-300 shadow-sm";
+                    container.appendChild(img);
+                }
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function submitFormPM(e) {
+            e.preventDefault();
+
+            if (padTeknisi && padTeknisi.isEmpty()) {
+                alert("Mohon lengkapi Tanda Tangan Teknisi!");
+                return;
+            }
+
+            const rows = document.querySelectorAll("#tabelBodyPM tr");
+            let results = [];
+            rows.forEach(r => {
+                const scopeText = r.cells[2].innerText;
+                const resultInput = r.cells[3].querySelector("input").value;
+                results.push({ scope: scopeText, result: resultInput });
+            });
+
+            const payload = {
+                mesin: document.getElementById("namaMesin").value,
+                teknisi: document.getElementById("namaTeknisi").value,
+                weekPeriode: document.getElementById("weekPeriode").value,
+                typeService: document.getElementById("typeService").value,
+                nextService: document.getElementById("nextService").value,
+                tglPelaksanaan: document.getElementById("tglPelaksanaan").value,
+                details: results,
+                fotos: arrayFotoPM,
+                note: document.getElementById("notePM").value,
+                ttdSpv: (padSpv && !padSpv.isEmpty()) ? padSpv.toDataURL() : null,
+                ttdTeknisi: padTeknisi ? padTeknisi.toDataURL() : null
+            };
+
+            localStorage.setItem("saved_pm_report", JSON.stringify(payload));
+            alert("Laporan Preventive Maintenance " + payload.mesin + " Berhasil Disimpan!");
+        }
+    </script>
+</body>
+</html>

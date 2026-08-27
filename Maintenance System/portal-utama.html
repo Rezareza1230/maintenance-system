@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Maintenance Support</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen p-4 md:p-8 font-sans flex items-center justify-center">
+
+    <div class="max-w-2xl w-full bg-white rounded-xl shadow-lg p-6 md:p-10 border border-slate-200">
+        
+        <!-- Header Portal -->
+        <div class="mb-8">
+            <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
+                System Maintenance Support
+            </h1>
+            <p class="text-xs md:text-sm text-slate-500 mt-1">Scan Barcode Access Portal</p>
+        </div>
+
+        <form onsubmit="handlePortalSubmit(event)" class="space-y-6">
+            
+            <!-- Nama Pengisi -->
+            <div>
+                <label class="block text-sm font-semibold text-slate-800 mb-2">Nama Pengisi</label>
+                <input type="text" id="namaPengisi" required placeholder="Masukkan nama lengkap" 
+                    class="w-full bg-slate-50 border border-slate-300 rounded-lg p-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition">
+            </div>
+
+            <!-- Divisi -->
+            <div>
+                <label class="block text-sm font-semibold text-slate-800 mb-2">Divisi</label>
+                <select id="divisi" onchange="updateAccessRights()" required class="w-full bg-slate-50 border border-slate-300 rounded-lg p-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition">
+                    <option value="">-- Pilih Divisi --</option>
+                    <option value="Maintenance / Teknik">Maintenance / Teknik</option>
+                    <option value="Produksi">Produksi</option>
+                    <option value="Quality Control (QC)">Quality Control (QC)</option>
+                    <option value="Warehouse">Warehouse</option>
+                    <option value="General Affair (GA)">General Affair (GA)</option>
+                    <option value="Lainnya">Lainnya...</option>
+                </select>
+
+                <!-- Input Tambahan jika memilih "Lainnya" -->
+                <input type="text" id="divisiLainnya" oninput="updateAccessRights()" placeholder="Ketik nama divisi Anda" 
+                    class="hidden w-full bg-slate-50 border border-slate-300 rounded-lg p-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition mt-2">
+            </div>
+
+            <!-- Pilihan Keperluan / Layanan -->
+            <div>
+                <div class="flex justify-between items-center mb-3">
+                    <label class="block text-sm font-semibold text-slate-800">Pilih Keperluan / Layanan</label>
+                    <span id="badgeAkses" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-600">
+                        Pilih Divisi Terlebih Dahulu
+                    </span>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    
+                    <!-- Form Khusus Maintenance (1-4) -->
+                    <label id="card-1" class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 transition opacity-50 cursor-not-allowed">
+                        <input type="radio" name="layanan" value="1" disabled class="w-4 h-4 text-sky-600 focus:ring-sky-500">
+                        <span class="text-sm font-medium text-slate-700">1. Ceklist Harian</span>
+                    </label>
+
+                    <label id="card-2" class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 transition opacity-50 cursor-not-allowed">
+                        <input type="radio" name="layanan" value="2" disabled class="w-4 h-4 text-sky-600 focus:ring-sky-500">
+                        <span class="text-sm font-medium text-slate-700">2. Ceklist Mingguan</span>
+                    </label>
+
+                    <label id="card-3" class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 transition opacity-50 cursor-not-allowed">
+                        <input type="radio" name="layanan" value="3" disabled class="w-4 h-4 text-sky-600 focus:ring-sky-500">
+                        <span class="text-sm font-medium text-slate-700">3. Ceklist Bulanan</span>
+                    </label>
+
+                    <label id="card-4" class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 transition opacity-50 cursor-not-allowed">
+                        <input type="radio" name="layanan" value="4" disabled class="w-4 h-4 text-sky-600 focus:ring-sky-500">
+                        <span class="text-sm font-medium text-slate-700">4. Preventive Maintenance</span>
+                    </label>
+
+                    <!-- Form Terbuka Untuk Semua (5-6) -->
+                    <label id="card-5" class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 transition opacity-50 cursor-not-allowed">
+                        <input type="radio" name="layanan" value="5" disabled class="w-4 h-4 text-sky-600 focus:ring-sky-500">
+                        <span class="text-sm font-medium text-slate-700">5. Bantuan Teknis</span>
+                    </label>
+
+                    <label id="card-6" class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 transition opacity-50 cursor-not-allowed">
+                        <input type="radio" name="layanan" value="6" disabled class="w-4 h-4 text-sky-600 focus:ring-sky-500">
+                        <span class="text-sm font-medium text-slate-700">6. SOP & Spesifikasi Mesin</span>
+                    </label>
+
+                </div>
+            </div>
+
+            <!-- Tombol Submit -->
+            <button type="submit" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-3.5 px-4 rounded-xl transition shadow-md flex items-center justify-center gap-2 text-sm mt-4">
+                <span>Lanjut ke Formulir</span>
+                <span class="text-base">➔</span>
+            </button>
+
+        </form>
+    </div>
+
+    <script>
+        function updateAccessRights() {
+            const selectDivisi = document.getElementById("divisi").value;
+            const inputLainnya = document.getElementById("divisiLainnya");
+            const badge = document.getElementById("badgeAkses");
+
+            // Toggle Tampilan Input Lainnya
+            if (selectDivisi === "Lainnya") {
+                inputLainnya.classList.remove("hidden");
+                inputLainnya.required = true;
+            } else {
+                inputLainnya.classList.add("hidden");
+                inputLainnya.required = false;
+                inputLainnya.value = "";
+            }
+
+            // Tentukan apakah divisi aktif adalah Maintenance / Teknik
+            // Jika memilih 'Lainnya', harus mengetik 'Maintenance' atau 'Teknik' untuk membuka (case-insensitive)
+            let isMaintenance = false;
+            
+            if (selectDivisi === "Maintenance / Teknik") {
+                isMaintenance = true;
+            } else if (selectDivisi === "Lainnya") {
+                const textInput = inputLainnya.value.trim().toLowerCase();
+                if (textInput.includes("maintenance") || textInput.includes("teknik")) {
+                    isMaintenance = true;
+                }
+            }
+
+            const radios = document.querySelectorAll('input[name="layanan"]');
+            
+            if (!selectDivisi) {
+                // Jika Belum Pilih Divisi
+                badge.innerText = "Pilih Divisi Terlebih Dahulu";
+                badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-600";
+                radios.forEach(r => { r.disabled = true; r.checked = false; });
+                setCardsState([1,2,3,4,5,6], false);
+                return;
+            }
+
+            if (isMaintenance) {
+                // AKSES FULL (1-6)
+                badge.innerText = "Akses Penuh (Maintenance)";
+                badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700";
+                radios.forEach(r => r.disabled = false);
+                setCardsState([1,2,3,4,5,6], true);
+            } else {
+                // AKSES TERBATAS (Hanya 5 & 6)
+                badge.innerText = "Akses Terbatas (Luar Maintenance)";
+                badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800";
+
+                // Uncheck jika user sebelumnya memilih 1-4
+                const selected = document.querySelector('input[name="layanan"]:checked');
+                if (selected && ["1","2","3","4"].includes(selected.value)) {
+                    selected.checked = false;
+                }
+
+                // Disable 1-4, Enable 5-6
+                radios.forEach(r => {
+                    if (["1","2","3","4"].includes(r.value)) {
+                        r.disabled = true;
+                    } else {
+                        r.disabled = false;
+                    }
+                });
+
+                setCardsState([1,2,3,4], false);
+                setCardsState([5,6], true);
+            }
+        }
+
+        // Helper untuk styling card aktif / nonaktif
+        function setCardsState(ids, enable) {
+            ids.forEach(id => {
+                const card = document.getElementById("card-" + id);
+                if (enable) {
+                    card.classList.remove("opacity-50", "cursor-not-allowed", "bg-slate-50");
+                    card.classList.add("hover:bg-slate-100", "cursor-pointer", "bg-white");
+                } else {
+                    card.classList.add("opacity-50", "cursor-not-allowed", "bg-slate-50");
+                    card.classList.remove("hover:bg-slate-100", "cursor-pointer", "bg-white");
+                }
+            });
+        }
+
+        function handlePortalSubmit(e) {
+            e.preventDefault();
+
+            const nama = document.getElementById("namaPengisi").value;
+            const selectDivisi = document.getElementById("divisi").value;
+            const inputLainnya = document.getElementById("divisiLainnya").value;
+ 
+            const divisiFinal = selectDivisi === "Lainnya" ? inputLainnya : selectDivisi;
+            const pilihanLayanan = document.querySelector('input[name="layanan"]:checked');
+
+            if (!pilihanLayanan) {
+                alert("Silakan pilih salah satu layanan yang tersedia untuk divisi Anda!");
+                return;
+            }
+
+            // Simpan identitas
+            localStorage.setItem("user_nama", nama);
+            localStorage.setItem("user_divisi", divisiFinal);
+
+            // Navigasi
+            switch (pilihanLayanan.value) {
+                case "1": window.location.href = "form-Harian.html"; break;
+                case "2": window.location.href = "form-mingguan.html"; break;
+                case "3": window.location.href = "ceklist-bulanan.html"; break;
+                case "4": window.location.href = "preventive-maintenance.html"; break;
+                case "5": window.location.href = "form-bantuan-teknis.html"; break;
+                case "6": window.location.href = "sop-spesifikasi-alat.html"; break;
+            }
+        }
+    </script>  
+
+</body>
+</html>

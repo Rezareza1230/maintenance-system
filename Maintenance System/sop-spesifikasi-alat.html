@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Alat & Mesin</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #f0f2f5;
+      margin: 20px;
+    }
+    .table-container {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      overflow-x: auto;
+    }
+    .header-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    h2 {
+      margin: 0;
+      color: #222;
+      font-size: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .search-input {
+      padding: 8px 12px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      width: 250px;
+      font-size: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background-color: #fff;
+    }
+    th, td {
+      border: 1px solid #000000;
+      padding: 6px 10px;
+      text-align: left;
+    }
+    th {
+      background-color: #e2e8f0;
+      font-weight: bold;
+      text-align: center;
+      text-transform: uppercase;
+      color: #000;
+    }
+    td.center {
+      text-align: center;
+    }
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+    tr:hover {
+      background-color: #edf2f7;
+    }
+  </style>
+</head>
+<body>
+
+<div class="table-container">
+  <div class="header-section">
+    <h2>DAFTAR ALAT & MESIN</h2>
+    <input type="text" id="searchInput" class="search-input" onkeyup="filterTable()" placeholder="Cari mesin, merk, atau nomor...">
+  </div>
+
+  <table id="equipmentTable">
+    <thead>
+      <tr>
+        <th style="width: 45px;">NO</th>
+        <th>NAMA PERALATAN</th>
+        <th>MERK</th>
+        <th>TYPE</th>
+        <th>NOMOR ALAT</th>
+        <th>LOKASI</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody">
+      <!-- Data dirender otomatis via JavaScript -->
+    </tbody>
+  </table>
+</div>
+
+<script>
+  // Data lengkap 31 alat & mesin berdasarkan dokumen Excel
+  const dataEquipment = [
+    { no: 1, name: "Pompa Vaccum (LRVP)", brand: "CMG", type: "PPD 132M-4", code: "84POMPA001", location: "Production TABAC Lokasi Mezzanine" },
+    { no: 2, name: "Standing Mixer IKA 1", brand: "Prima Sentosa Abadi", type: "MSM-PSA-1121", code: "84STANDMIX001", location: "Production TABAC Lokasi Mixing" },
+    { no: 3, name: "Standing Mixer IKA 2", brand: "Prima Sentosa Abadi", type: "MSM-PSA-1122", code: "84STANDMIX002", location: "Production TABAC Lokasi Mixing" },
+    { no: 4, name: "Standing Mixer IKA 3", brand: "Prima Sentosa Abadi", type: "MSM-PSA-1123", code: "84STANDMIX003", location: "Production TABAC Lokasi Mixing" },
+    { no: 5, name: "Mixer IKA 1", brand: "HEW", type: "DCEx 80KH / 6k", code: "84MIXER001", location: "Production TABAC Lokasi Mixing" },
+    { no: 6, name: "Mixer IKA 2", brand: "HEW", type: "DCEx 100Vl / 2k", code: "84MIXER002", location: "Production TABAC Lokasi Mixing" },
+    { no: 7, name: "Mixer IKA 3", brand: "HEW", type: "DCEx 80KH / 6k", code: "84MIXER003", location: "Production TABAC Lokasi Mixing" },
+    { no: 8, name: "Hand Pallet Electric Cap 2000 Kg", brand: "Noblelift", type: "PTE20N", code: "84PALLETELECTRIC001", location: "Production TABAC Lokasi Mixing" },
+    { no: 9, name: "Water Heater", brand: "RHEEM", type: "61631507", code: "84WATERHEATER001", location: "Production TABAC Lokasi Washing" },
+    { no: 10, name: "PASSANGER LIFT", brand: "FOSHAN SHUNDE", type: "DL1-ARD490TE07D", code: "84LIFT001", location: "General Facility SAI Lokasi Area Lobby" },
+    { no: 11, name: "DUMBWAITER", brand: "Tamiang Elevator", type: "TMT01.08.DW.MPL", code: "84DBWR001", location: "General Facility SAI Lokasi Area Kantin" },
+    { no: 12, name: "PUTR", brand: "PM ELECTRIC", type: "00-015/IND2021", code: "84PUTR001", location: "Utility SAI Lokasi Gedung Utility" },
+    { no: 13, name: "PUTM", brand: "SCHNEIDER", type: "SMG-DMI-A-IAC12.5", code: "84PUTM001", location: "Utility SAI Lokasi Gedung Utility" },
+    { no: 14, name: "TRAFO", brand: "PT Trafoindo", type: "211303941", code: "84TRAFO001", location: "Utility SAI Lokasi Gedung Utility" },
+    { no: 15, name: "Compressor", brand: "ATLAS COPCO", type: "GIFF A 10.STM", code: "84COMPRESSOR001", location: "Utility SAI Lokasi Gedung Utility" },
+    { no: 16, name: "Compressor", brand: "SULLAIR", type: "SULLAIR 1500", code: "84COMPRESSOR002", location: "Utility SAI Lokasi Gedung Utility" },
+    { no: 17, name: "HVAC Group 1", brand: "TOSHIBA", type: "MMY MAP 2007T8JP-ID", code: "84HVAC001", location: "Utility SAI Lokasi Gedung Utility" },
+    { no: 18, name: "HVAC Group 2", brand: "TOSHIBA", type: "MMY MAP 1607T8JP-ID", code: "84HVAC002", location: "Utility SAI Lokasi Gedung Utility" },
+    { no: 19, name: "HVAC Group 3", brand: "TOSHIBA", type: "MMY MAP 1407T8JP-ID", code: "84HVAC003", location: "Utility SAI Lokasi Gedung Utility" },
+    { no: 20, name: "HVAC Group 4", brand: "TOSHIBA", type: "MMY MAP 1807T8JP-ID", code: "84HVAC004", location: "Utility SAI Lokasi Gedung Utility" },
+    { no: 21, name: "HVAC Group 5", brand: "TOSHIBA", type: "MMY MAP 1607T8JP-ID", code: "84HVAC005", location: "Utility SAI Lokasi Gedung Utility" },
+    { no: 22, name: "Forklift Gas", brand: "TOYOTA", type: "32-8FG25", code: "84FORKL001", location: "Warehouse Facility Lokasi Warehouse SAI" },
+    { no: 23, name: "Counter Balance", brand: "JUNGHEINRICH", type: "EFG MG216k G11S-480D2", code: "84CBA001", location: "Warehouse Facility Lokasi Warehouse SAI" },
+    { no: 24, name: "Reach Truck", brand: "JUNGHEINRICH", type: "ETV 116n GE11S-902D2", code: "84RTCK001", location: "Warehouse Facility Lokasi Warehouse SAI" },
+    { no: 25, name: "Vertical Lift (MODULA)", brand: "MODULA", type: "Lift ML 1000 D", code: "84VL001", location: "Warehouse Facility Lokasi Warehouse SAI" },
+    { no: 26, name: "ITAL VACCUM", brand: "SAURUS", type: "VVC", code: "84IV001", location: "Production Fraksinasi Lokasi Outdoor" },
+    { no: 27, name: "COOLING TOWER", brand: "KUKEN", type: "SKB-60R", code: "84CT001", location: "Utility SAI Lokasi Gedung Utility" },
+    { no: 28, name: "HOT OIL MACHINE", brand: "TECO", type: "AESV1S025RS0FU", code: "84HOM001", location: "Production Fraksinasi Lokasi Outdoor" },
+    { no: 29, name: "MIXER TANK", brand: "Prima Sentosa Abadi", type: "MMT-PSA-0017", code: "84MT001", location: "Production Fraksinasi Lokasi Mixing" },
+    { no: 30, name: "FILLING MACHINE", brand: "GEMINDO", type: "GPM-RL", code: "84FM001", location: "Production Fraksinasi Lokasi Mixing" },
+    { no: 31, name: "WATER HEATER", brand: "KUYSEN", type: "82V66-2", code: "84WATERHEATER002", location: "Production Fraksinasi Lokasi Outdoor" }
+  ];
+
+  // Render tabel
+  const tbody = document.getElementById("tableBody");
+  function renderTable(data) {
+    tbody.innerHTML = "";
+    data.forEach(item => {
+      const row = `
+        <tr>
+          <td class="center">${item.no}</td>
+          <td>${item.name}</td>
+          <td>${item.brand}</td>
+          <td>${item.type}</td>
+          <td class="center"><strong>${item.code}</strong></td>
+          <td>${item.location}</td>
+        </tr>
+      `;
+      tbody.innerHTML += row;
+    });
+  }
+
+  // Fungsi Pencarian / Filter Data
+  function filterTable() {
+    const keyword = document.getElementById("searchInput").value.toLowerCase();
+    const filtered = dataEquipment.filter(item => 
+      item.name.toLowerCase().includes(keyword) ||
+      item.brand.toLowerCase().includes(keyword) ||
+      item.type.toLowerCase().includes(keyword) ||
+      item.code.toLowerCase().includes(keyword) ||
+      item.location.toLowerCase().includes(keyword)
+    );
+    renderTable(filtered);
+  }
+
+  // Load data awal
+  renderTable(dataEquipment);
+</script>
+
+</body>
+</html>

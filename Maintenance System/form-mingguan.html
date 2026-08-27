@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ceklist Mingguan Maintenance - Teknisi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen p-3 md:p-6 font-sans">
+
+    <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-md p-4 md:p-6">
+        <div class="border-b-2 border-slate-800 pb-3 mb-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-xl md:text-2xl font-bold text-slate-800 uppercase tracking-wide">Ceklist Mingguan Maintenance</h1>
+                <p class="text-xs text-slate-500">Form Input Teknisi (Mingguan)</p>
+            </div>
+            <a href="index.html" class="text-xs text-blue-600 underline">← Kembali ke Portal</a>
+        </div>
+
+        <form id="formMingguan" onsubmit="submitMingguan(event)">
+            <!-- Input Nama Teknisi & Minggu -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-3 rounded-lg mb-6 border border-slate-200">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Nama Teknisi</label>
+                    <input type="text" id="namaTeknisi" required placeholder="Ketik nama teknisi..." class="w-full bg-white border border-slate-300 rounded p-1.5 text-sm font-bold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Tanggal Pengisian</label>
+                    <input type="date" id="tglCeklist" required class="w-full bg-white border border-slate-300 rounded p-1.5 text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+            </div>
+
+            <!-- Tabel Form Ceklist Mingguan (Sesuai Kertas) -->
+            <div class="overflow-x-auto mb-6">
+                <table class="w-full border-collapse border border-slate-300 text-xs md:text-sm">
+                    <thead>
+                        <tr class="bg-slate-200 text-slate-700">
+                            <th class="border border-slate-300 p-2 w-24 text-center">Hari</th>
+                            <th class="border border-slate-300 p-2 text-left">Pekerjaan</th>
+                            <th class="border border-slate-300 p-2 w-16 text-center">Ceklist</th>
+                            <th class="border border-slate-300 p-2 text-left">Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        <!-- SENIN -->
+                        <tr>
+                            <td class="border border-slate-300 p-2 text-center font-bold bg-slate-50">SENIN</td>
+                            <td class="border border-slate-300 p-2">Cleaning area AHU, Mezanine dan melakukan pengecekan mixing produksi</td>
+                            <td class="border border-slate-300 p-2 text-center"><input type="checkbox" id="m_chk_1" class="w-5 h-5 text-blue-600 rounded"></td>
+                            <td class="border border-slate-300 p-2"><input type="text" id="m_ket_1" placeholder="Keterangan..." class="w-full border p-1 rounded"></td>
+                        </tr>
+                        <!-- SELASA -->
+                        <tr>
+                            <td class="border border-slate-300 p-2 text-center font-bold bg-slate-50">SELASA</td>
+                            <td class="border border-slate-300 p-2">Cleaning filter AC</td>
+                            <td class="border border-slate-300 p-2 text-center"><input type="checkbox" id="m_chk_2" class="w-5 h-5 text-blue-600 rounded"></td>
+                            <td class="border border-slate-300 p-2"><input type="text" id="m_ket_2" placeholder="Keterangan..." class="w-full border p-1 rounded"></td>
+                        </tr>
+                        <!-- RABU -->
+                        <tr>
+                            <td rowspan="2" class="border border-slate-300 p-2 text-center font-bold bg-slate-50 align-middle">RABU</td>
+                            <td class="border border-slate-300 p-2">Cleaning Area hydrant pump dan area fraksinasi</td>
+                            <td class="border border-slate-300 p-2 text-center"><input type="checkbox" id="m_chk_3" class="w-5 h-5 text-blue-600 rounded"></td>
+                            <td class="border border-slate-300 p-2"><input type="text" id="m_ket_3" placeholder="Keterangan..." class="w-full border p-1 rounded"></td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-300 p-2">CIP jalur pengolahan air limbah</td>
+                            <td class="border border-slate-300 p-2 text-center"><input type="checkbox" id="m_chk_4" class="w-5 h-5 text-blue-600 rounded"></td>
+                            <td class="border border-slate-300 p-2"><input type="text" id="m_ket_4" placeholder="Keterangan..." class="w-full border p-1 rounded"></td>
+                        </tr>
+                        <!-- KAMIS -->
+                        <tr>
+                            <td rowspan="2" class="border border-slate-300 p-2 text-center font-bold bg-slate-50 align-middle">KAMIS</td>
+                            <td class="border border-slate-300 p-2">Perawatan All gate valve hydrant</td>
+                            <td class="border border-slate-300 p-2 text-center"><input type="checkbox" id="m_chk_5" class="w-5 h-5 text-blue-600 rounded"></td>
+                            <td class="border border-slate-300 p-2"><input type="text" id="m_ket_5" placeholder="Keterangan..." class="w-full border p-1 rounded"></td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-300 p-2">Perawatan gerbang utama pabrik</td>
+                            <td class="border border-slate-300 p-2 text-center"><input type="checkbox" id="m_chk_6" class="w-5 h-5 text-blue-600 rounded"></td>
+                            <td class="border border-slate-300 p-2"><input type="text" id="m_ket_6" placeholder="Keterangan..." class="w-full border p-1 rounded"></td>
+                        </tr>
+                        <!-- JUMAT -->
+                        <tr>
+                            <td rowspan="3" class="border border-slate-300 p-2 text-center font-bold bg-slate-50 align-middle">JUMAT</td>
+                            <td class="border border-slate-300 p-2">Cleaning area trafo</td>
+                            <td class="border border-slate-300 p-2 text-center"><input type="checkbox" id="m_chk_7" class="w-5 h-5 text-blue-600 rounded"></td>
+                            <td class="border border-slate-300 p-2"><input type="text" id="m_ket_7" placeholder="Keterangan..." class="w-full border p-1 rounded"></td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-300 p-2">Cleaning colling tower dan compressor</td>
+                            <td class="border border-slate-300 p-2 text-center"><input type="checkbox" id="m_chk_8" class="w-5 h-5 text-blue-600 rounded"></td>
+                            <td class="border border-slate-300 p-2"><input type="text" id="m_ket_8" placeholder="Keterangan..." class="w-full border p-1 rounded"></td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-300 p-2">Membuang Air Limbah Ke KIK</td>
+                            <td class="border border-slate-300 p-2 text-center"><input type="checkbox" id="m_chk_9" class="w-5 h-5 text-blue-600 rounded"></td>
+                            <td class="border border-slate-300 p-2"><input type="text" id="m_ket_9" placeholder="Keterangan..." class="w-full border p-1 rounded"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Catatan :</label>
+                <textarea id="catatan" rows="3" placeholder="Tuliskan catatan teknis jika ada temuan..." class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+            </div>
+
+            <button type="submit" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-lg hover:bg-emerald-700 transition flex items-center justify-center gap-2">
+                <span>Kirim Ceklist Mingguan ke SPV</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+            </button>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById("tglCeklist").valueAsDate = new Date();
+
+        function submitMingguan(e) {
+            e.preventDefault();
+            
+            const dataForm = {
+                namaTeknisi: document.getElementById("namaTeknisi").value,
+                tanggal: document.getElementById("tglCeklist").value,
+                catatan: document.getElementById("catatan").value,
+                items: []
+            };
+
+            for(let i = 1; i <= 9; i++) {
+                dataForm.items.push({
+                    chk: document.getElementById(`m_chk_${i}`).checked,
+                    ket: document.getElementById(`m_ket_${i}`).value
+                });
+            }
+
+            localStorage.setItem("saved_ceklist_mingguan", JSON.stringify(dataForm));
+            alert("Ceklist Mingguan berhasil disimpan! Mengarahkan ke halaman Approval SPV...");
+            window.location.href = "spv=approval-mingguan.html";
+        }
+    </script>
+</body>
+</html>

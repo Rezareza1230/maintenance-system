@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPV APPROVAL - PREVENTIVE MAINTENANCE SYSTEM</title>
+    <!-- CSS Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Library TTD Digital -->
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+</head>
+<body class="bg-slate-100 min-h-screen p-2 md:p-6 font-sans">
+
+    <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-md p-6 md:p-10 border border-slate-300">
+        
+        <!-- Header Kop Surat -->
+        <div class="mb-6 flex items-center gap-3 border-b border-slate-200 pb-4">
+            <img src="logo.jpeg.jpeg" alt="Logo Solunova" class="w-12 h-12 object-contain flex-shrink-0" onerror="this.src='logo.jpg'">
+            <div>
+                <h2 class="text-xl md:text-2xl font-black text-emerald-800 tracking-wider leading-none">SOLUNOVA</h2>
+                <p class="text-xs font-bold text-slate-800 mt-1">PT. SOLUNOVA ALAMI INDONESIA</p>
+                <p class="text-[11px] text-slate-600">Jl. Indraprasta No.9, Kawasan Industri Kendal-Jawa Tengah</p>
+            </div>
+        </div>
+
+        <h1 class="text-center text-base md:text-lg font-bold text-slate-900 uppercase tracking-wide mb-6">
+            PERSETUJUAN SUPERVISOR (SPV APPROVAL)
+        </h1>
+
+        <!-- Container Jika Data Belum Ada -->
+        <div id="emptyState" class="hidden text-center py-12">
+            <p class="text-slate-500 text-sm font-semibold mb-4">Tidak ada data laporan PM yang menunggu persetujuan.</p>
+            <a href="portal-utama.html" class="inline-block bg-slate-200 text-slate-700 px-4 py-2 rounded-lg text-sm font-bold">Kembali ke Portal Utama</a>
+        </div>
+
+        <!-- Container Laporan PM -->
+        <div id="approvalContent" class="hidden">
+            
+            <!-- Ringkasan Metadata PM -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-emerald-50 p-4 rounded-lg border border-emerald-200 mb-6 text-xs md:text-sm font-semibold text-slate-800">
+                <div class="space-y-2">
+                    <div class="flex gap-2">
+                        <span class="w-28 text-slate-600">Nama Mesin</span>
+                        <span>:</span>
+                        <span id="dispMesin" class="font-bold text-emerald-900"></span>
+                    </div>
+                    <div class="flex gap-2">
+                        <span class="w-28 text-slate-600">Teknisi</span>
+                        <span>:</span>
+                        <span id="dispTeknisi"></span>
+                    </div>
+                    <div class="flex gap-2">
+                        <span class="w-28 text-slate-600">Week / Periode</span>
+                        <span>:</span>
+                        <span id="dispWeek"></span>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex gap-2">
+                        <span class="w-28 text-slate-600">Type Service</span>
+                        <span>:</span>
+                        <span id="dispType" class="font-bold text-amber-700"></span>
+                    </div>
+                    <div class="flex gap-2">
+                        <span class="w-28 text-slate-600">Next Service</span>
+                        <span>:</span>
+                        <span id="dispNext"></span>
+                    </div>
+                    <div class="flex gap-2">
+                        <span class="w-28 text-slate-600">Tgl Pelaksanaan</span>
+                        <span>:</span>
+                        <span id="dispTgl"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel Hasil Pemeriksaan -->
+            <div class="mb-6 overflow-x-auto">
+                <table class="w-full border-collapse border border-slate-800 text-xs">
+                    <thead>
+                        <tr class="bg-slate-200 font-bold text-center">
+                            <th class="border border-slate-800 p-2 w-10">No</th>
+                            <th class="border border-slate-800 p-2">Scope of Works</th>
+                            <th class="border border-slate-800 p-2 w-52">Result / Nilai Pengukuran</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelBodyApproval"></tbody>
+                </table>
+            </div>
+
+            <!-- Foto Bukti PM -->
+            <div class="mb-6 bg-slate-50 p-4 rounded-lg border border-slate-200">
+                <p class="text-xs font-bold text-slate-800 mb-2">Dokumentasi Foto PM :</p>
+                <div id="containerFotoApproval" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+            </div>
+
+            <!-- Catatan Teknisi -->
+            <div class="mb-6 bg-slate-50 p-3 rounded border border-slate-200">
+                <p class="text-xs font-bold text-slate-800">Note / Kendala dari Teknisi :</p>
+                <p id="dispNote" class="text-xs text-slate-700 mt-1 italic"></p>
+            </div>
+
+            <!-- Bagian Tanda Tangan Digital -->
+            <div class="grid grid-cols-2 gap-4 text-center text-xs font-semibold text-slate-800 mb-8">
+                <!-- TTD Teknisi (Read-Only) -->
+                <div>
+                    <p class="mb-2">Technician's Signature</p>
+                    <div class="border border-slate-300 p-2 rounded bg-slate-50 h-28 flex items-center justify-center">
+                        <img id="imgTtdTeknisi" src="" alt="TTD Teknisi" class="max-h-24 object-contain">
+                    </div>
+                </div>
+
+                <!-- TTD Supervisor (Canvas Aktif) -->
+                <div>
+                    <p class="mb-2">Supervisor Signature (ACC)</p>
+                    <div class="border border-dashed border-emerald-500 p-2 rounded bg-emerald-50/30">
+                        <canvas id="canvasSpvApproval" class="w-full h-24 bg-white rounded border cursor-crosshair"></canvas>
+                        <button type="button" onclick="clearTtdSpv()" class="text-[10px] text-red-600 underline mt-1 block mx-auto font-bold">Bersihkan TTD</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Approval Email SPV -->
+            <form onsubmit="submitApprovalSPV(event)" class="space-y-4 border-t pt-4">
+                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                    <label class="block text-xs font-bold text-slate-800 mb-1">Nama Supervisor :</label>
+                    <input type="text" id="namaSpv" required placeholder="Masukkan Nama SPV Maintenance" class="w-full border border-slate-300 rounded p-2 text-xs focus:outline-none focus:border-emerald-600">
+                </div>
+
+                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                    <label class="block text-xs font-bold text-slate-800 mb-1">Kirim Notifikasi Hasil ACC ke Email Teknisi / Tim :</label>
+                    <input type="email" id="emailTeknisi" required placeholder="contoh: maintenance@solunova.co.id" class="w-full border border-slate-300 rounded p-2 text-xs focus:outline-none focus:border-emerald-600">
+                </div>
+
+                <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-lg transition shadow-md flex items-center justify-center gap-2 text-sm">
+                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                    ACC Laporan & Kirim Konfirmasi via Email
+                </button>
+                <a href="portal-utama.html" class="block text-center w-full bg-slate-200 text-slate-700 font-bold py-2 rounded-lg text-sm">
+                    ← Kembali ke Portal Utama
+                </a>
+            </form>
+        </div>
+    </div>
+
+    <!-- Logic Javascript -->
+    <script>
+        let reportData = null;
+        let padSpv = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const rawData = localStorage.getItem("saved_pm_report");
+            if (!rawData) {
+                document.getElementById("emptyState").classList.remove("hidden");
+                return;
+            }
+
+            reportData = JSON.parse(rawData);
+            renderReportData(reportData);
+
+            // Inisialisasi Signature Pad SPV
+            const canvas = document.getElementById('canvasSpvApproval');
+            if (typeof SignaturePad !== 'undefined') {
+                padSpv = new SignaturePad(canvas);
+                setTimeout(resizeCanvasSpv, 100);
+            }
+        });
+
+        function resizeCanvasSpv() {
+            const canvas = document.getElementById('canvasSpvApproval');
+            if (canvas && canvas.offsetWidth > 0) {
+                const ratio = Math.max(window.devicePixelRatio || 1, 1);
+                canvas.width = canvas.offsetWidth * ratio;
+                canvas.height = canvas.offsetHeight * ratio;
+                canvas.getContext("2d").scale(ratio, ratio);
+            }
+            if (padSpv) padSpv.clear();
+        }
+
+        function clearTtdSpv() {
+            if (padSpv) padSpv.clear();
+        }
+
+        function renderReportData(data) {
+            document.getElementById("approvalContent").classList.remove("hidden");
+
+            document.getElementById("dispMesin").innerText = data.mesin || "-";
+            document.getElementById("dispTeknisi").innerText = data.teknisi || "-";
+            document.getElementById("dispWeek").innerText = data.weekPeriode || "-";
+            document.getElementById("dispType").innerText = `Service ${data.typeService || "-"}`;
+            document.getElementById("dispNext").innerText = data.nextService || "-";
+            document.getElementById("dispTgl").innerText = data.tglPelaksanaan || "-";
+            document.getElementById("dispNote").innerText = data.note || "Tidak ada kendala.";
+
+            // Render TTD Teknisi
+            if (data.ttdTeknisi) {
+                document.getElementById("imgTtdTeknisi").src = data.ttdTeknisi;
+            }
+
+            // Render Tabel Scope
+            const tbody = document.getElementById("tabelBodyApproval");
+            tbody.innerHTML = "";
+            if (data.details && data.details.length > 0) {
+                data.details.forEach((row, idx) => {
+                    const tr = document.createElement("tr");
+                    tr.className = "hover:bg-slate-50";
+                    tr.innerHTML = `
+                        <td class="border border-slate-800 p-2 text-center font-bold">${idx + 1}</td>
+                        <td class="border border-slate-800 p-2 font-medium text-slate-900">${row.scope}</td>
+                        <td class="border border-slate-800 p-2 text-center font-bold text-emerald-900">${row.result || "-"}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // Render Foto Dokumentasi
+            const containerFoto = document.getElementById("containerFotoApproval");
+            containerFoto.innerHTML = "";
+            if (data.fotos && data.fotos.length > 0) {
+                data.fotos.forEach(imgBase64 => {
+                    const img = document.createElement("img");
+                    img.src = imgBase64;
+                    img.className = "w-full h-24 object-cover rounded border border-slate-300 shadow-sm";
+                    containerFoto.appendChild(img);
+                });
+            } else {
+                containerFoto.innerHTML = `<p class="text-xs text-slate-500 italic col-span-4">Tidak ada foto disertakan.</p>`;
+            }
+        }
+
+        function submitApprovalSPV(e) {
+            e.preventDefault();
+
+            if (padSpv && padSpv.isEmpty()) {
+                alert("Mohon lengkapi Tanda Tangan Digital Supervisor!");
+                return;
+            }
+
+            const namaSpv = document.getElementById("namaSpv").value;
+            const emailTeknisi = document.getElementById("emailTeknisi").value;
+
+            // Update status data di localStorage
+            reportData.statusSpv = "APPROVED";
+            reportData.namaSpv = namaSpv;
+            reportData.ttdSpv = padSpv.toDataURL();
+            reportData.tglApproved = new Date().toISOString().slice(0, 10);
+
+            localStorage.setItem("saved_pm_report", JSON.stringify(reportData));
+
+            alert("Persetujuan SPV berhasil disimpan!\nSistem akan membuka aplikasi email untuk mengirimkan konfirmasi ACC ke Teknisi/Tim.");
+
+            // Susun Subjek & Isi Email Konfirmasi
+            const emailSubject = `[APPROVED] Preventive Maintenance - ${reportData.mesin} (${reportData.tglPelaksanaan})`;
+            const emailBody = `Yth. Tim Maintenance / ${reportData.teknisi},\n\n` +
+                `Laporan Preventive Maintenance telah DISETUJUI (APPROVED) oleh Supervisor.\n\n` +
+                `• Nama Mesin     : ${reportData.mesin}\n` +
+                `• Teknisi        : ${reportData.teknisi}\n` +
+                `• Tanggal Eksekusi : ${reportData.tglPelaksanaan}\n` +
+                `• Supervisor ACC : ${namaSpv}\n` +
+                `• Tanggal ACC    : ${reportData.tglApproved}\n` +
+                `• Status Laporan : APPROVED\n\n` +
+                `Laporan ini telah terverifikasi dan masuk ke dalam arsip sistem maintenance.\n\n` +
+                `Salam,\n` +
+                `PT. Solunova Alami Indonesia`;
+
+            // Redirect ke email client
+            const mailtoUrl = `mailto:${emailTeknisi}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+            window.location.href = mailtoUrl;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Ceklist Bulanan - Maintenance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen p-3 md:p-6 font-sans">
+
+    <div class="max-w-6xl mx-auto bg-white rounded-xl shadow-md p-4 md:p-6">
+        <!-- Header -->
+        <div class="border-b-2 border-slate-800 pb-3 mb-4 flex justify-between items-center">
+            <div>
+                <span class="bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase">LOG OUT OF SCHEDULE</span>
+                <h1 class="text-xl md:text-2xl font-bold text-slate-800 uppercase mt-1">LOG KERUSAKAN & PERBAIKAN BULANAN</h1>
+            </div>
+            <div class="text-right">
+                <span class="text-xs text-slate-500 block">Periode Bulan</span>
+                <input type="month" id="periodeBulan" class="border border-slate-300 rounded p-1 text-xs font-bold">
+            </div>
+        </div>
+
+        <!-- Data Teknisi -->
+        <div class="bg-slate-50 p-3 rounded-lg mb-6 border border-slate-200 text-sm grid grid-cols-2 gap-4">
+            <div>
+                <label class="text-xs font-bold text-slate-500 block uppercase">Nama Teknisi</label>
+                <input type="text" id="namaTeknisi" class="w-full bg-white border border-slate-300 rounded p-1.5 font-semibold text-slate-800">
+            </div>
+            <div>
+                <label class="text-xs font-bold text-slate-500 block uppercase">Divisi / Area</label>
+                <input type="text" id="divisiTeknisi" class="w-full bg-white border border-slate-300 rounded p-1.5 font-semibold text-slate-800">
+            </div>
+        </div>
+
+        <!-- Dynamic Table Entry -->
+        <div class="overflow-x-auto mb-4">
+            <table class="w-full border-collapse border border-slate-300 text-xs md:text-sm">
+                <thead>
+                    <tr class="bg-slate-200 text-slate-700">
+                        <th class="border border-slate-300 p-2 w-28">Tgl / Jam</th>
+                        <th class="border border-slate-300 p-2 w-32">Nama / ID Mesin</th>
+                        <th class="border border-slate-300 p-2">Deskripsi Kendala</th>
+                        <th class="border border-slate-300 p-2">Tindakan & Part Diganti</th>
+                        <th class="border border-slate-300 p-2 w-44">Foto Bukti Kerusakan (Bisa >1)</th>
+                        <th class="border border-slate-300 p-2 w-28">Status</th>
+                        <th class="border border-slate-300 p-2 w-10">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="logTbody">
+                    <!-- Row Diisi JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Tombol Tambah Baris -->
+        <button type="button" onclick="tambahBarisLog()" class="mb-6 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold py-2 px-4 rounded flex items-center gap-1">
+            <span>+ Tambah Catatan Kerusakan</span>
+        </button>
+
+        <!-- Tombol Kirim ke SPV -->
+        <div class="space-y-2 border-t pt-4">
+            <button type="button" onclick="kirimKeSpv()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition">
+                Kirim Laporan Log Bulanan ke SPV
+            </button>
+            <a href="index.html 1.html" class="block text-center w-full bg-slate-200 text-slate-700 font-bold py-2 rounded-lg text-sm">
+                ← Kembali ke Portal Utama
+            </a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("namaTeknisi").value = localStorage.getItem("user_nama") || "";
+        document.getElementById("divisiTeknisi").value = localStorage.getItem("user_divisi") || "";
+        
+        const now = new Date();
+        document.getElementById("periodeBulan").value = now.toISOString().slice(0, 7);
+
+        function tambahBarisLog() {
+            const tbody = document.getElementById("logTbody");
+            const tr = document.createElement("tr");
+
+            tr.innerHTML = `
+                <td class="border border-slate-300 p-1"><input type="datetime-local" class="w-full p-1 border rounded text-xs"></td>
+                <td class="border border-slate-300 p-1"><input type="text" placeholder="Mesin A / Conveyor 1" class="w-full p-1 border rounded text-xs"></td>
+                <td class="border border-slate-300 p-1"><textarea rows="2" placeholder="Detail kerusakan..." class="w-full p-1 border rounded text-xs"></textarea></td>
+                <td class="border border-slate-300 p-1"><textarea rows="2" placeholder="Tindakan / Part diganti..." class="w-full p-1 border rounded text-xs"></textarea></td>
+                <td class="border border-slate-300 p-1">
+                    <input type="file" accept="image/*" multiple onchange="previewImages(this)" class="w-full text-[10px] text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                    <div class="preview-container flex flex-wrap gap-1 mt-1"></div>
+                </td>
+                <td class="border border-slate-300 p-1">
+                    <select class="w-full p-1 border rounded text-xs bg-white font-semibold">
+                        <option value="Running OK">Running OK</option>
+                        <option value="Pending Part">Pending Part</option>
+                        <option value="Breakdown">Breakdown</option>
+                    </select>
+                </td>
+                <td class="border border-slate-300 p-1 text-center">
+                    <button onclick="hapusBaris(this)" class="text-red-600 font-bold text-xs hover:underline">Hapus</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        function hapusBaris(btn) {
+            btn.closest("tr").remove();
+        }
+
+        function previewImages(input) {
+            const container = input.parentElement.querySelector(".preview-container");
+            container.innerHTML = "";
+            
+            if (input.files) {
+                Array.from(input.files).forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const img = document.createElement("img");
+                        img.src = e.target.result;
+                        img.className = "w-10 h-10 object-cover rounded border border-slate-300";
+                        container.appendChild(img);
+                    }
+                    reader.readAsDataURL(file);
+                });
+            }
+        }
+
+        tambahBarisLog();
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        async function kirimKeSpv() {
+            const rows = document.querySelectorAll("#logTbody tr");
+            let items = [];
+
+            for (const r of rows) {
+                const inputs = r.querySelectorAll("input, textarea, select");
+                const fileInput = r.querySelector("input[type='file']");
+                
+                if (inputs[1].value.trim() !== "") {
+                    let photoList = [];
+                    if (fileInput && fileInput.files.length > 0) {
+                        for (const file of fileInput.files) {
+                            const b64 = await fileToBase64(file);
+                            photoList.push(b64);
+                        }
+                    }
+
+                    items.push({
+                        tgl: inputs[0].value,
+                        mesin: inputs[1].value,
+                        kendala: inputs[2].value,
+                        tindakan: inputs[3].value,
+                        photos: photoList,
+                        status: inputs[4].value
+                    });
+                }
+            }
+
+            const payload = {
+                nama: document.getElementById("namaTeknisi").value,
+                divisi: document.getElementById("divisiTeknisi").value,
+                bulan: document.getElementById("periodeBulan").value,
+                logs: items
+            };
+
+            localStorage.setItem("saved_ceklist_bulanan", JSON.stringify(payload));
+            alert("Log Bulanan Berhasil Disimpan!");
+            window.location.href = "spv-approval-bulanan.html";
+        }
+    </script>
+</body>
+</html>

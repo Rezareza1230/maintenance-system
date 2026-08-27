@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Approval SPV Maintenance</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Signature Pad Library -->
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+</head>
+<body class="bg-slate-100 min-h-screen p-3 md:p-6 font-sans">
+
+    <div class="max-w-3xl mx-auto bg-white rounded-xl shadow-md p-4 md:p-6">
+        
+        <!-- Header Document SPV -->
+        <div class="border-b-2 border-slate-800 pb-3 mb-4 flex justify-between items-center">
+            <div>
+                <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase">VERIFIKASI SPV</span>
+                <h1 class="text-xl md:text-2xl font-bold text-slate-800 uppercase tracking-wide mt-1">Ceklist Harian Maintenance</h1>
+            </div>
+            <div class="text-right">
+                <span id="statusBadge" class="text-xs bg-amber-100 text-amber-800 font-bold px-2 py-1 rounded-full">WAITING APPROVAL</span>
+            </div>
+        </div>
+
+        <!-- Ringkasan Data Teknisi -->
+        <div class="bg-slate-50 p-3 rounded-lg mb-6 border border-slate-200 text-sm grid grid-cols-2 gap-2">
+            <div><span class="text-slate-500 text-xs">Teknisi Pengisi:</span> <div id="v_nama" class="font-bold text-slate-800">-</div></div>
+            <div><span class="text-slate-500 text-xs">Tanggal Ceklist:</span> <div id="v_tgl" class="font-bold text-slate-800">-</div></div>
+        </div>
+
+        <!-- Tabel Isian (Read Only untuk SPV) -->
+        <div class="overflow-x-auto mb-6 opacity-90">
+            <table class="w-full border-collapse border border-slate-300 text-xs md:text-sm">
+                <thead>
+                    <tr class="bg-slate-200 text-slate-700">
+                        <th class="border p-2 w-10 text-center">No</th>
+                        <th class="border p-2 text-left">Item Perawatan</th>
+                        <th class="border p-2 w-20 text-center">Ceklist</th>
+                        <th class="border p-2 text-left">Keterangan</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody" class="divide-y divide-slate-200">
+                    <!-- Data dari teknisi akan masuk otomatis di sini via JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Catatan Teknisi -->
+        <div class="mb-6">
+            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Catatan Teknisi:</label>
+            <div id="v_catatan" class="p-2.5 bg-slate-50 border border-slate-200 rounded text-sm italic text-slate-700 min-h-[40px]">-</div>
+        </div>
+
+        <!-- SECTION TTD DIGITAL KHUSUS SPV -->
+        <div id="sectionTtdSpv" class="mb-6 pt-4 border-t border-slate-300">
+            <p class="text-xs font-semibold text-slate-700">Diperiksa Oleh :</p>
+            <p class="text-sm font-bold text-slate-800 mb-2">SPV MAINTENANCE</p>
+            
+            <div class="border-2 border-dashed border-slate-300 rounded-lg p-2 bg-slate-50 max-w-xs">
+                <canvas id="canvasSpv" class="w-full h-28 bg-white rounded cursor-crosshair border border-slate-200"></canvas>
+                <div class="flex justify-between items-center mt-1.5 px-1">
+                    <span class="text-[10px] text-slate-400">Silakan TTD di dalam box</span>
+                    <button type="button" onclick="clearSignature()" class="text-xs text-red-600 underline font-semibold">Bersihkan TTD</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Area TTD Sesudah Disetujui -->
+        <div id="sectionHasilApproved" class="hidden mb-6 pt-4 border-t border-slate-300">
+            <p class="text-xs font-semibold text-slate-700">Diperiksa Oleh :</p>
+            <p class="text-sm font-bold text-slate-800 mb-2">SPV MAINTENANCE</p>
+            <div class="inline-block border border-emerald-500 bg-emerald-50 rounded-lg p-3 text-center min-w-[200px]">
+                <img id="imgResultTTD" class="h-16 mx-auto mb-1" alt="TTD SPV">
+                <span class="text-[10px] text-emerald-700 font-bold block">✓ VERIFIED & APPROVED</span>
+                <span id="stampTime" class="text-[9px] text-slate-500 block font-mono"></span>
+            </div>
+        </div>
+
+        <!-- Tombol Action SPV -->
+        <button id="btnApprove" onclick="prosesApproveSpv()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-lg hover:bg-emerald-700 transition flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            <span>ACC & APPROVE LAPORAN INI</span>
+        </button>
+
+    </div>
+
+    <script>
+        // Load Data dari Teknisi
+        const dataSaved = JSON.parse(localStorage.getItem("saved_ceklist_harian"));
+
+        if (dataSaved) {
+            document.getElementById("v_nama").innerText = dataSaved.namaTeknisi;
+            document.getElementById("v_tgl").innerText = dataSaved.tanggal;
+            document.getElementById("v_catatan").innerText = dataSaved.catatan || "-";
+
+            // Render isi tabel
+            const items = [
+                "Mengecek dan menyalakan AHU.",
+                "Mengecek dan memastikan compressor dalam kondisi 'ON' (std tekanan 7,5 bar).",
+                "Mengecek tekanan cooling tower (std maks 3 bar).",
+                "Mengecek level air GWT 1 dan 2.",
+                "Memastikan kondisi pintu-pintu dalam keadaan baik.",
+                "Mengecek dan memastikan tekanan air hydrant (std 7 bar).",
+                "Mengecek dan memastikan coolstorage dalam kondisi 'ON' dan suhu maksimal 5°C.",
+                "Memastikan lampu di seluruh area dapat menyala.",
+                "Pengecekan Level Air Limbah Trial Project.",
+                "Pengecekan Level Collection Tank."
+            ];
+
+            let htmlTbody = "";
+            items.forEach((item, index) => {
+                const num = index + 1;
+                const isChecked = dataSaved[`chk_${num}`] ? "☑" : "☐";
+                let ket = dataSaved[`ket_${num}`] || "-";
+
+                if(num === 4) ket = `08.00: (${dataSaved.gwt_08_1 || '-'} / ${dataSaved.gwt_08_2 || '-'}) | 16.00: (${dataSaved.gwt_16_1 || '-'} / ${dataSaved.gwt_16_2 || '-'})`;
+                if(num === 7) ket = `08.00: ${dataSaved.cs_08 || '-'}°C | 12.00: ${dataSaved.cs_12 || '-'}°C | 16.00: ${dataSaved.cs_16 || '-'}°C`;
+
+                htmlTbody += `
+                    <tr>
+                        <td class="border p-2 text-center font-bold">${num}</td>
+                        <td class="border p-2">${item}</td>
+                        <td class="border p-2 text-center text-lg font-bold ${dataSaved[`chk_${num}`] ? 'text-blue-600' : 'text-slate-300'}">${isChecked}</td>
+                        <td class="border p-2 font-medium">${ket}</td>
+                    </tr>
+                `;
+            });
+            document.getElementById("tableBody").innerHTML = htmlTbody;
+        }
+
+        // Init Signature Pad SPV
+        const canvas = document.getElementById('canvasSpv');
+        const signaturePad = new SignaturePad(canvas);
+
+        function resizeCanvas() {
+            const ratio = Math.max(window.devicePixelRatio || 1, 1);
+            canvas.width = canvas.offsetWidth * ratio;
+            canvas.height = canvas.offsetHeight * ratio;
+            canvas.getContext("2d").scale(ratio, ratio);
+            signaturePad.clear();
+        }
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        function clearSignature() {
+            signaturePad.clear();
+        }
+
+        // Klik Approve oleh SPV
+        function prosesApproveSpv() {
+            if (signaturePad.isEmpty()) {
+                alert("Mohon Tanda Tangan Digital dahulu di box sebelum klik Approve, Pak SPV!");
+                return;
+            }
+
+            const dataTTD = signaturePad.toDataURL();
+
+            // Ubah tampilan jadi Approved
+            document.getElementById("imgResultTTD").src = dataTTD;
+            document.getElementById("stampTime").innerText = "Approved at: " + new Date().toLocaleString('id-ID');
+            
+            document.getElementById("sectionTtdSpv").classList.add("hidden");
+            document.getElementById("btnApprove").classList.add("hidden");
+            document.getElementById("sectionHasilApproved").classList.remove("hidden");
+
+            const badge = document.getElementById("statusBadge");
+            badge.innerText = "OFFICIALLY APPROVED";
+            badge.className = "text-xs bg-emerald-100 text-emerald-800 font-bold px-2 py-1 rounded-full";
+
+            alert("Laporan Berhasil Di-Approve & TTD Digital Tersimpan Resmi!");
+        }
+    </script>
+</body>
+</html>
